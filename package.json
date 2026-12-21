@@ -1,0 +1,24 @@
+{
+  "name": "cv-parser-editor",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "scripts": {
+    "build:shared": "npm run build -w @cv/shared",
+    "dev:api": "npm run build:shared && npm run dev -w @cv/api",
+    "dev:web": "npm run build:shared && npm run dev -w @cv/web",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
+    "test": "npm run build:shared && npm run test --workspaces --if-present",
+    "test:unit": "npm run build:shared && npm run test:unit -w @cv/api",
+    "test:integration": "npm run build:shared && npm run test:integration -w @cv/api"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}
