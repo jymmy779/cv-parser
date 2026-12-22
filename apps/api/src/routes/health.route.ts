@@ -3,4 +3,5 @@ import { getHealth } from "../controllers/health.controller.js";
 
 export const healthRouter = Router();
 
+// GET /api/v1/health
 healthRouter.get("/", getHealth);

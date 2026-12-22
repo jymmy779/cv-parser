@@ -1,6 +1,7 @@
 import express from "express";
 import { v1Router } from "./routes/index.routes.js";
 import cors from "cors";
+import { errorHandler } from "./middleware/error.middleware.js";
 
 export function createApp() {
   const app = express();
@@ -13,6 +14,8 @@ export function createApp() {
   );
 
   app.use("/api/v1", v1Router);
+
+  app.use(errorHandler);
 
   return app;
 }
