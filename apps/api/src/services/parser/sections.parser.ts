@@ -23,6 +23,7 @@ const LINK_LABEL_LINE_REGEX =
   /^(?:(?:live\s*demo|demo|source\s*code|source|github|gitlab|repo(?:sitory)?|link|view\s*code|website)(?:\s*[|/•·,\-–—]\s*|\s+))*(?:live\s*demo|demo|source\s*code|source|github|gitlab|repo(?:sitory)?|link|view\s*code|website)$/i;
 const CERTIFICATE_LINE_REGEX =
   /\b(?:certificate|certification|toeic|ielts|toefl|jlpt|hsk|aws certified|chung chi|giai thuong|award|achievement|scholarship)\b/i;
+  
 
 const SINGLE_DATE_TOKEN =
   "(?:(?:0?[1-9]|1[0-2])[\\/.-](?:19|20)\\d{2}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?|Th[áa]ng\\s*\\d{1,2})\\.?\\s+(?:19|20)\\d{2}|(?:19|20)\\d{2})";
@@ -35,7 +36,7 @@ const SINGLE_DATE_TOKEN_REGEX = new RegExp(
 const INSTITUTION_HINT_REGEX =
   /\b(?:university|college|institute|school|academy|polytechnic|dai hoc|truong|hoc vien|cao dang)\b/i;
 const DEGREE_HINT_REGEX =
-  /\b(?:bachelor|master|phd|doctorate|associate|b\.?s\.?c?|b\.?eng|m\.?s\.?c?|m\.?eng|mba|engineer|ky su|cu nhan|thac si|tien si)\b/i;
+  /\b(bachelor|b\.?\s?sc|b\.?\s?eng|b\.?\s?a|master|m\.?\s?sc|m\.?\s?eng|mba|ph\.?\s?d|doctorate|associate|diploma|cử nhân|kỹ sư|thạc sĩ|tiến sĩ|cao đẳng|đại học)\b/i;
 const COMPANY_HINT_REGEX =
   /\b(?:cong ty|cty|tnhh|co phan|tap doan|doanh nghiep|jsc|ltd|llc|inc|corp|corporation|company|group|startup|agency|studio)\b/i;
 const ROLE_HINT_REGEX =
@@ -323,8 +324,6 @@ export function parseEducation(lines: string[]): EducationItem[] {
         }
         if (!institution) {
           institution = part;
-        } else if (!degree) {
-          degree = part;
         } else if (!field) {
           field = part;
         }
