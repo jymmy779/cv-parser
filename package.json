@@ -19,6 +19,6 @@
     "test:integration": "npm run build:shared && npm run test:integration -w @cv/api"
   },
   "devDependencies": {
-    "typescript": "^7.1.2"
+    "typescript": "^5.9.3"
   }
 }
