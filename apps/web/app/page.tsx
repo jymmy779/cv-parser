@@ -1,83 +1,248 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MAX_FILE_SIZE_BYTES } from "@cv/shared";
+import type { CvData, ParseResponse } from "@cv/shared";
 
-type HealthResponse = {
-  status: string;
-  maxFileSizeBytes: number;
-  sections: string[];
-};
+import { UploadPanel } from "../components/UploadPanel";
+import { CvEditor } from "../components/CvEditor";
+import { CvPreview } from "../components/CvPreview";
+import { clearDraft, loadDraft, saveDraft } from "./lib/storage";
+import { ApiError, parseCvFile } from "./lib/api";
 
-type HealthState =
-  | { status: "loading" }
-  | { status: "ok"; data: HealthResponse }
-  | { status: "error"; message: string };
+type Step = "upload" | "edit" | "export";
+type SectionKey =
+  | "contact"
+  | "summary"
+  | "experience"
+  | "education"
+  | "skills"
+  | "projects"
+  | "certifications";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
-const MAX_MB = MAX_FILE_SIZE_BYTES / (1024 * 1024);
+const STEPS: { id: Step; label: string }[] = [
+  { id: "upload", label: "1. Tải CV" },
+  { id: "edit", label: "2. Kiểm tra & sửa" },
+  { id: "export", label: "3. Xuất PDF" },
+];
 
 export default function HomePage() {
-  const [health, setHealth] = useState<HealthState>({ status: "loading" });
+  const [step, setStep] = useState<Step>("upload");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [fileName, setFileName] = useState("cv.pdf");
+  const [fileSize, setFileSize] = useState(0);
+  const [parsed, setParsed] = useState<ParseResponse | null>(null);
+  const [activeSection, setActiveSection] = useState<SectionKey>("contact");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">(
+    "idle",
+  );
 
+  // Khôi phục bản nháp từ localStorage khi mở lại trang (chạy trong callback để tránh setState đồng bộ)
   useEffect(() => {
-    const controller = new AbortController();
-
-    async function checkHealth() {
-      try {
-        const res = await fetch(`${API_URL}/api/v1/health`, {
-          signal: controller.signal,
-        });
-
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-
-        const data = (await res.json()) as HealthResponse;
-        setHealth({ status: "ok", data });
-      } catch (err: unknown) {
-        if (controller.signal.aborted) return;
-
-        const message =
-          err instanceof Error ? err.message : "Không kết nối được API";
-        setHealth({ status: "error", message });
+    const timer = window.setTimeout(() => {
+      const draft = loadDraft();
+      if (draft) {
+        setParsed(draft.data);
+        setFileName(draft.fileName);
+        setFileSize(draft.fileSize);
+        setStep("edit");
+        setSaveState("saved");
       }
-    }
+    }, 0);
 
-    checkHealth();
-
-    return () => controller.abort();
+    return () => window.clearTimeout(timer);
   }, []);
 
-  return (
-    <main className="min-h-screen bg-slate-50 px-4 py-12 text-slate-900">
-      <div className="mx-auto max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 className="text-xl font-semibold">CV Parser &amp; Editor</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Giới hạn từ @cv/shared: {MAX_MB} MB
-        </p>
+  // Tự động lưu vào localStorage khi người dùng chỉnh sửa
+  useEffect(() => {
+    if (!parsed) return;
+    const timer = window.setTimeout(() => {
+      const ok = saveDraft({
+        fileName,
+        fileSize,
+        updatedAt: new Date().toISOString(),
+        data: parsed,
+      });
+      setSaveState(ok ? "saved" : "idle");
+    }, 300);
 
-        <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
-          {health.status === "loading" && (
-            <p className="text-slate-600">Đang kiểm tra kết nối API...</p>
-          )}
-          {health.status === "ok" && (
-            <div className="space-y-1">
-              <p className="font-medium text-emerald-700">
-                API status: {health.data.status}
-              </p>
-              <p className="text-slate-700">
-                Sections: {health.data.sections.join(", ")}
-              </p>
-            </div>
-          )}
-          {health.status === "error" && (
-            <p className="font-medium text-red-700">
-              Lỗi kết nối API: {health.message}
+    return () => window.clearTimeout(timer);
+  }, [parsed, fileName, fileSize]);
+
+  async function handleStartParse() {
+    if (!selectedFile) return;
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const res = await parseCvFile(selectedFile);
+      setParsed(res);
+      setFileName(selectedFile.name);
+      setFileSize(selectedFile.size);
+      setActiveSection("contact");
+      setStep("edit");
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError("Có lỗi xảy ra khi phân tích CV. Vui lòng thử lại.");
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  function handleChangeCv(nextCv: CvData) {
+    if (!parsed) return;
+    setSaveState("saving");
+    setParsed({ ...parsed, cv: nextCv });
+  }
+
+  function handleReset() {
+    clearDraft();
+    setParsed(null);
+    setSelectedFile(null);
+    setError(null);
+    setSaveState("idle");
+    setStep("upload");
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="no-print border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+          <div>
+            <h1 className="text-lg font-bold text-slate-900">
+              CV Parser &amp; Editor
+            </h1>
+            <p className="text-xs text-slate-600">
+              Tự động phân tích PDF, chỉnh sửa và xuất bản in 1 cột
             </p>
-          )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {parsed && saveState !== "idle" && (
+              <span
+                role="status"
+                className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 ring-1 ring-emerald-200"
+              >
+                {saveState === "saving" ? "Đang lưu..." : "Đã lưu"}
+              </span>
+            )}
+            {parsed && (
+              <button
+                type="button"
+                onClick={handleReset}
+                className="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              >
+                Tải CV khác
+              </button>
+            )}
+          </div>
         </div>
-      </div>
-    </main>
+
+        {/* Thanh các bước */}
+        <div className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 pb-3 sm:px-6">
+          {STEPS.map((item) => {
+            const disabled = item.id !== "upload" && !parsed;
+            const active = step === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                disabled={disabled}
+                onClick={() => setStep(item.id)}
+                className={`inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-4 text-sm font-medium transition-colors ${
+                  active
+                    ? "bg-teal-700 text-white"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+        {step === "upload" && (
+          <UploadPanel
+            isLoading={isLoading}
+            error={error}
+            selectedFile={selectedFile}
+            onSelectFile={(file) => {
+              setSelectedFile(file);
+              setError(null);
+            }}
+            onStartParse={handleStartParse}
+          />
+        )}
+
+        {step === "edit" && parsed && (
+          <div className="no-print space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-700">
+              <span>
+                Nguồn parse:{" "}
+                <strong className="font-semibold text-slate-900">
+                  {parsed.meta.source}
+                </strong>{" "}
+                • {parsed.meta.pageCount} trang • {parsed.meta.processingMs} ms
+              </span>
+              <button
+                type="button"
+                onClick={() => setStep("export")}
+                className="inline-flex min-h-[44px] items-center rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800"
+              >
+                Xem trước &amp; Xuất PDF →
+              </button>
+            </div>
+
+            {parsed.meta.warnings.length > 0 && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <p className="font-semibold">Lưu ý từ bộ phân tích:</p>
+                <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                  {parsed.meta.warnings.map((w, idx) => (
+                    <li key={idx}>{w}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <CvEditor
+              cv={parsed.cv}
+              meta={parsed.meta}
+              activeSection={activeSection}
+              onChangeSection={setActiveSection}
+              onChangeCv={handleChangeCv}
+            />
+          </div>
+        )}
+
+        {step === "export" && parsed && (
+          <div className="space-y-4">
+            <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+              <button
+                type="button"
+                onClick={() => setStep("edit")}
+                className="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 hover:bg-slate-100"
+              >
+                ← Quay lại chỉnh sửa
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex min-h-[44px] items-center rounded-lg bg-teal-700 px-5 text-sm font-semibold text-white hover:bg-teal-800"
+              >
+                Xuất PDF (In A4)
+              </button>
+            </div>
+
+            <CvPreview cv={parsed.cv} />
+          </div>
+        )}
+      </main>
+    </div>
   );
 }

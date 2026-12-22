@@ -23,7 +23,7 @@ const INLINE_GENDER_PREFIX_REGEX =
   /^(?:(?:giới\s+tính|gioi\s+tinh|gender)\s*:\s*(?:nam|nữ|nu|male|female|khác|khac)\s+|(?:nam|nữ|nu|male|female)\s+(?=(?:quận|quan|huyện|huyen|phường|phuong|thị\s+xã|thi\s+xa|tp\.?(?=\s)|thành\s+phố|thanh\s+pho|q\.\s*\d|p\.\s*\d|đường|duong|số\s+\d|so\s+\d|district|ward|street)(?:\s|$|\.|\d)))/i;
 
 const LOCATION_HINT_REGEX =
-  /\b(?:ho chi minh|hcmc|tp\.?\s*hcm|sai gon|saigon|ha noi|hanoi|da nang|danang|viet ?nam|district|quan\s+\d+|city|province|address|dia chi|location)\b/i;
+  /(?:\b(?:ho\s*chi\s*minh(?:\s*city)?|hcmc|tp\.?\s*hcm|sai\s*gon|ha\s*noi|da\s*nang|viet\s*nam|district|quan\s*\d+|city|province|address|dia\s*chi|location)\b|\b(?:saigon|hanoi|danang)\b)/i;
 
 function trimUrlTrailingPunctuation(url: string): string {
   return url.replace(/[.,;:)\]]+$/, "");

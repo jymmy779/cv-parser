@@ -40,6 +40,20 @@ English Certificate: TOEIC 800 (Listening & Reading)
 `;
 
 describe("parseCvFromText", () => {
+  it("recognizes compact Canva location text", () => {
+    const { cv } = parseCvFromText(`
+      Le Hong Cuong
+      AI-Native Developer Intern
+      cuong@example.com | 0933557123 | GoVap,HoChiMinhCity
+
+      EDUCATION
+      Industrial University of Ho Chi Minh City | Software Engineering
+      2023 - 2027
+    `);
+
+    expect(cv.contact.location).toBe("GoVap,HoChiMinhCity");
+  });
+
   it("parses contact, summary, skills, projects, experience, education, and certifications", () => {
     const { cv, confidence, warnings } = parseCvFromText(SAMPLE_EN_CV);
 
@@ -84,7 +98,8 @@ describe("parseCvFromText", () => {
     expect(cv.education).toHaveLength(1);
     expect(cv.education[0]).toMatchObject({
       institution: "Example University of Technology",
-      degree: "Software Engineering",
+      degree: "",
+      field: "Software Engineering",
       gpa: "8.1/10",
       startDate: "2022",
       endDate: "2026",
