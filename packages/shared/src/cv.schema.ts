@@ -60,6 +60,14 @@ export const ProjectItemSchema = z.object({
   highlights: z.array(z.string()).default([]),
 });
 
+export const CertificationItemSchema = z.object({
+  id: z.string(),
+  name: z.string().default(""),
+  issuer: z.string().default(""),
+  date: z.string().default(""),
+  url: z.string().default(""),
+});
+
 export const CvDataSchema = z.object({
   contact: ContactSchema.default(DEFAULT_CONTACT),
   summary: z.string().default(""),
@@ -67,6 +75,7 @@ export const CvDataSchema = z.object({
   education: z.array(EducationItemSchema).default([]),
   skills: z.array(SkillGroupSchema).default([]),
   projects: z.array(ProjectItemSchema).default([]),
+  certifications: z.array(CertificationItemSchema).default([]),
 });
 
 export type Contact = z.infer<typeof ContactSchema>;
@@ -74,6 +83,7 @@ export type ExperienceItem = z.infer<typeof ExperienceItemSchema>;
 export type EducationItem = z.infer<typeof EducationItemSchema>;
 export type SkillGroup = z.infer<typeof SkillGroupSchema>;
 export type ProjectItem = z.infer<typeof ProjectItemSchema>;
+export type CertificationItem = z.infer<typeof CertificationItemSchema>;
 export type CvData = z.infer<typeof CvDataSchema>;
 
 export const createEmptyCv = (): CvData => ({
@@ -83,4 +93,5 @@ export const createEmptyCv = (): CvData => ({
   education: [],
   skills: [],
   projects: [],
+  certifications: [],
 });

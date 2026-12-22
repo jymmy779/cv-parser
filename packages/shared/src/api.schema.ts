@@ -10,6 +10,7 @@ export const SectionConfidenceSchema = z.object({
   education: ConfidenceScoreSchema,
   skills: ConfidenceScoreSchema,
   projects: ConfidenceScoreSchema,
+  certifications: ConfidenceScoreSchema
 });
 
 export const ParseMetaSchema = z.object({
