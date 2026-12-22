@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { ParseResponseSchema, type ParseResponse } from "@cv/shared";
 import { extractPdfText } from "../services/pdf.service.js";
 import { parseCvFromText } from "../services/parser/index.js";
+import { applyLlmFallback } from "../services/llm.service.js";
 import { AppError } from "../utils/app-error.js";
 
 // POST /api/v1/parse
@@ -22,18 +23,25 @@ export const parseCv = async (
     }
 
     const { text, pageCount } = await extractPdfText(req.file.buffer);
-    const { cv, confidence, warnings } = parseCvFromText(text);
+    const ruleResult = parseCvFromText(text);
+    const finalResult = await applyLlmFallback({
+      rawText: text,
+      ruleCv: ruleResult.cv,
+      ruleConfidence: ruleResult.confidence,
+      ruleWarnings: ruleResult.warnings,
+      skippedHeadings: ruleResult.skippedHeadings,
+    });
     const processingMs = Math.round(performance.now() - startedAt);
 
     const payload: ParseResponse = ParseResponseSchema.parse({
-      cv,
+      cv: finalResult.cv,
       meta: {
-        source: "rules",
+        source: finalResult.source,
         pageCount,
         extractedTextLength: text.length,
-        usedLlm: false,
-        warnings,
-        confidence,
+        usedLlm: finalResult.usedLlm,
+        warnings: finalResult.warnings,
+        confidence: finalResult.confidence,
         processingMs,
       },
     });

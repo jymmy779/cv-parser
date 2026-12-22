@@ -2,7 +2,8 @@ import { extractText } from "unpdf";
 import { MIN_EXTRACTED_TEXT_LENGTH } from "@cv/shared";
 import { AppError } from "../utils/app-error.js";
 
-const PDF_MAGIC_BYTES = Buffer.from("%PDF-");
+const PDF_MAGIC = Buffer.from("%PDF-");
+const HEADER_SCAN_BYTES = 1024;
 
 export interface ExtractedPdf {
   text: string;
@@ -10,8 +11,8 @@ export interface ExtractedPdf {
 }
 
 export function hasPdfSignature(buffer: Buffer): boolean {
-  if (buffer.length < PDF_MAGIC_BYTES.length) return false;
-  return buffer.subarray(0, PDF_MAGIC_BYTES.length).equals(PDF_MAGIC_BYTES);
+  if (buffer.length < PDF_MAGIC.length) return false;
+  return buffer.subarray(0, HEADER_SCAN_BYTES).includes(PDF_MAGIC);
 }
 
 export async function extractPdfText(buffer: Buffer): Promise<ExtractedPdf> {

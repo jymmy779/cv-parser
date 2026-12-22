@@ -12,13 +12,16 @@ import {
 import { splitSections } from "./section-splitter.js";
 import { normalizeLines, roundScore } from "./text-utils.js";
 
+const LEAKED_BULLET_REGEX = /^[•●▪◦‣■□▸▹►·]/;
+
 export interface RuleParseResult {
   cv: CvData;
   confidence: SectionConfidence;
   warnings: string[];
+  skippedHeadings: string[];
 }
 
-function computeConfidence(cv: CvData): SectionConfidence {
+export function computeConfidence(cv: CvData): SectionConfidence {
   const hasLink = Boolean(
     cv.contact.linkedin || cv.contact.github || cv.contact.website,
   );
@@ -32,7 +35,7 @@ function computeConfidence(cv: CvData): SectionConfidence {
   const summaryScore =
     cv.summary.length === 0 ? 0 : cv.summary.length < 40 ? 0.6 : 0.9;
 
-  const experienceScore =
+  let experienceScore =
     cv.experience.length === 0
       ? 0
       : 0.4 +
@@ -41,7 +44,17 @@ function computeConfidence(cv: CvData): SectionConfidence {
         (cv.experience.some((e) => e.startDate) ? 0.1 : 0) +
         (cv.experience.some((e) => e.highlights.length > 0) ? 0.1 : 0);
 
-  const educationScore =
+  if (
+    cv.experience.some(
+      (e) =>
+        LEAKED_BULLET_REGEX.test(e.company.trim()) ||
+        LEAKED_BULLET_REGEX.test(e.role.trim()),
+    )
+  ) {
+    experienceScore = Math.min(experienceScore, 0.4);
+  }
+
+  let educationScore =
     cv.education.length === 0
       ? 0
       : 0.4 +
@@ -50,6 +63,16 @@ function computeConfidence(cv: CvData): SectionConfidence {
         (cv.education.some((e) => e.startDate || e.endDate || e.gpa)
           ? 0.15
           : 0);
+
+  if (
+    cv.education.some(
+      (e) =>
+        LEAKED_BULLET_REGEX.test(e.institution.trim()) ||
+        LEAKED_BULLET_REGEX.test(e.degree.trim()),
+    )
+  ) {
+    educationScore = Math.min(educationScore, 0.4);
+  }
 
   const totalSkills = cv.skills.reduce((sum, g) => sum + g.items.length, 0);
   const hasCategories = cv.skills.some(
@@ -60,13 +83,17 @@ function computeConfidence(cv: CvData): SectionConfidence {
       ? 0
       : 0.5 + (totalSkills >= 3 ? 0.3 : 0.1) + (hasCategories ? 0.2 : 0);
 
-  const projectsScore =
+  let projectsScore =
     cv.projects.length === 0
       ? 0
       : 0.4 +
         (cv.projects.some((p) => p.name) ? 0.25 : 0) +
         (cv.projects.some((p) => p.highlights.length > 0) ? 0.2 : 0) +
         (cv.projects.some((p) => p.url || p.startDate) ? 0.15 : 0);
+
+  if (cv.projects.some((p) => LEAKED_BULLET_REGEX.test(p.name.trim()))) {
+    projectsScore = Math.min(projectsScore, 0.4);
+  }
 
   const certificationsScore =
     cv.certifications.length === 0
@@ -86,7 +113,7 @@ function computeConfidence(cv: CvData): SectionConfidence {
   };
 }
 
-function buildWarnings(cv: CvData, skippedHeadings: string[]): string[] {
+export function buildWarnings(cv: CvData, skippedHeadings: string[]): string[] {
   const warnings: string[] = [];
 
   if (!cv.contact.email) warnings.push("Không tìm thấy email trong CV.");
@@ -133,5 +160,5 @@ export function parseCvFromText(rawText: string): RuleParseResult {
   const confidence = computeConfidence(cv);
   const warnings = buildWarnings(cv, skippedHeadings);
 
-  return { cv, confidence, warnings };
+  return { cv, confidence, warnings, skippedHeadings };
 }
