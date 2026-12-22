@@ -15,7 +15,7 @@ Core: TypeScript, Node.js, Express.js, PostgreSQL
 Tools: Git, Postman, Docker
 
 PROJECTS
-TaskFlow - Task Manager
+TaskFlow - Task Management
 04/2026 - Present
 Next.js, Node.js, PostgreSQL
 Live demo Source code
@@ -74,7 +74,8 @@ describe("parseCvFromText", () => {
     expect(cv.projects).toHaveLength(1);
     expect(cv.projects[0]).toMatchObject({
       name: "TaskFlow",
-      role: "Task Manager",
+      subtitle: "Task Management",
+      role: "",
       startDate: "04/2026",
       endDate: "Present",
     });

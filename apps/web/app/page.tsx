@@ -6,18 +6,11 @@ import type { CvData, ParseResponse } from "@cv/shared";
 import { UploadPanel } from "../components/UploadPanel";
 import { CvEditor } from "../components/CvEditor";
 import { CvPreview } from "../components/CvPreview";
+import type { SectionKey } from "../components/cv-editor/types";
 import { clearDraft, loadDraft, saveDraft } from "./lib/storage";
 import { ApiError, parseCvFile } from "./lib/api";
 
 type Step = "upload" | "edit" | "export";
-type SectionKey =
-  | "contact"
-  | "summary"
-  | "experience"
-  | "education"
-  | "skills"
-  | "projects"
-  | "certifications";
 
 const STEPS: { id: Step; label: string }[] = [
   { id: "upload", label: "1. Tải CV" },
@@ -31,10 +24,10 @@ export default function HomePage() {
   const [fileName, setFileName] = useState("cv.pdf");
   const [fileSize, setFileSize] = useState(0);
   const [parsed, setParsed] = useState<ParseResponse | null>(null);
-  const [activeSection, setActiveSection] = useState<SectionKey>("contact");
+  const [activeSection, setActiveSection] = useState<SectionKey | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">(
+  const [saveState, setSaveState] = useState<"idle" | "unsaved" | "saved">(
     "idle",
   );
 
@@ -54,22 +47,6 @@ export default function HomePage() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Tự động lưu vào localStorage khi người dùng chỉnh sửa
-  useEffect(() => {
-    if (!parsed) return;
-    const timer = window.setTimeout(() => {
-      const ok = saveDraft({
-        fileName,
-        fileSize,
-        updatedAt: new Date().toISOString(),
-        data: parsed,
-      });
-      setSaveState(ok ? "saved" : "idle");
-    }, 300);
-
-    return () => window.clearTimeout(timer);
-  }, [parsed, fileName, fileSize]);
-
   async function handleStartParse() {
     if (!selectedFile) return;
     setIsLoading(true);
@@ -80,8 +57,9 @@ export default function HomePage() {
       setParsed(res);
       setFileName(selectedFile.name);
       setFileSize(selectedFile.size);
-      setActiveSection("contact");
+      setActiveSection(null);
       setStep("edit");
+      setSaveState("unsaved");
     } catch (err: unknown) {
       if (err instanceof ApiError) {
         setError(err.message);
@@ -95,8 +73,19 @@ export default function HomePage() {
 
   function handleChangeCv(nextCv: CvData) {
     if (!parsed) return;
-    setSaveState("saving");
+    setSaveState("unsaved");
     setParsed({ ...parsed, cv: nextCv });
+  }
+
+  function handleSaveChanges() {
+    if (!parsed) return;
+    const ok = saveDraft({
+      fileName,
+      fileSize,
+      updatedAt: new Date().toISOString(),
+      data: parsed,
+    });
+    setSaveState(ok ? "saved" : "unsaved");
   }
 
   function handleReset() {
@@ -127,7 +116,7 @@ export default function HomePage() {
                 role="status"
                 className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 ring-1 ring-emerald-200"
               >
-                {saveState === "saving" ? "Đang lưu..." : "Đã lưu"}
+                {saveState === "unsaved" ? "Chưa lưu" : "Đã lưu"}
               </span>
             )}
             {parsed && (
@@ -166,7 +155,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-screen-2xl px-4 py-6 sm:px-6">
         {step === "upload" && (
           <UploadPanel
             isLoading={isLoading}
@@ -181,7 +170,8 @@ export default function HomePage() {
         )}
 
         {step === "edit" && parsed && (
-          <div className="no-print space-y-4">
+          <div className="no-print grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+            <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-700">
               <span>
                 Nguồn parse:{" "}
@@ -190,13 +180,6 @@ export default function HomePage() {
                 </strong>{" "}
                 • {parsed.meta.pageCount} trang • {parsed.meta.processingMs} ms
               </span>
-              <button
-                type="button"
-                onClick={() => setStep("export")}
-                className="inline-flex min-h-[44px] items-center rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800"
-              >
-                Xem trước &amp; Xuất PDF →
-              </button>
             </div>
 
             {parsed.meta.warnings.length > 0 && (
@@ -216,7 +199,25 @@ export default function HomePage() {
               activeSection={activeSection}
               onChangeSection={setActiveSection}
               onChangeCv={handleChangeCv}
+              onSaveChanges={handleSaveChanges}
             />
+            </div>
+
+            <aside className="space-y-3 xl:sticky xl:top-4 xl:self-start">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-sm font-semibold text-slate-800">
+                  Xem trước CV
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setStep("export")}
+                  className="inline-flex min-h-[44px] items-center rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800"
+                >
+                  Xuất PDF →
+                </button>
+              </div>
+              <CvPreview cv={parsed.cv} />
+            </aside>
           </div>
         )}
 

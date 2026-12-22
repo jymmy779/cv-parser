@@ -39,6 +39,8 @@ const DEGREE_HINT_REGEX =
   /\b(bachelor|b\.?\s?sc|b\.?\s?eng|b\.?\s?a|master|m\.?\s?sc|m\.?\s?eng|mba|ph\.?\s?d|doctorate|associate|diploma|cử nhân|kỹ sư|thạc sĩ|tiến sĩ|cao đẳng|đại học)\b/i;
 const COMPANY_HINT_REGEX =
   /\b(?:cong ty|cty|tnhh|co phan|tap doan|doanh nghiep|jsc|ltd|llc|inc|corp|corporation|company|group|startup|agency|studio)\b/i;
+const DOMAIN_ONLY_LINE_REGEX =
+  /^(?:https?:\/\/)?(?:www\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z]{2,})(?:\/[^\s]*)?$/i;
 const ROLE_HINT_REGEX =
   /\b(?:intern|fresher|junior|senior|developer|engineer|lead|manager|director|designer|analyst|architect|specialist|consultant|executive|staff|assistant|tester|qa|qc|sales|marketing|accountant|hr|tutor|freelancer|ky su|thuc tap|lap trinh vien|lap trinh|quan ly|nhan vien|chuyen vien|truong phong|pho phong|giam doc|cong tac vien|ctv|ke toan|tro ly|tu van)\b/i;
 
@@ -169,6 +171,19 @@ function splitHeaderPair(line: string): [string, string] {
   return [parts[0] ?? "", parts.slice(1).join(" - ")];
 }
 
+function splitExperienceHeader(line: string): [string, string] {
+  const commaIndex = line.indexOf(",");
+  if (commaIndex > 0) {
+    const role = line.slice(0, commaIndex).trim();
+    const company = line.slice(commaIndex + 1).trim();
+    if (company && ROLE_HINT_REGEX.test(stripDiacritics(role))) {
+      return [role, company];
+    }
+  }
+
+  return splitHeaderPair(line);
+}
+
 export function partitionEducationLines(lines: string[]): {
   educationLines: string[];
   certificationLines: string[];
@@ -220,7 +235,8 @@ export function parseExperience(lines: string[]): ExperienceItem[] {
             cleanedLines.push(dateInfo.lineWithoutDate);
           }
         } else {
-          cleanedLines.push(cleanSeparators(line));
+          const cleaned = cleanSeparators(line);
+          if (!DOMAIN_ONLY_LINE_REGEX.test(cleaned)) cleanedLines.push(cleaned);
         }
       }
 
@@ -229,7 +245,7 @@ export function parseExperience(lines: string[]): ExperienceItem[] {
       const extraHeaderLines: string[] = [];
 
       if (cleanedLines.length === 1) {
-        const [first, second] = splitHeaderPair(cleanedLines[0] ?? "");
+        const [first, second] = splitExperienceHeader(cleanedLines[0] ?? "");
         role = first;
         company = second;
       } else if (cleanedLines.length >= 2) {
@@ -450,6 +466,7 @@ export function parseProjects(lines: string[]): ProjectItem[] {
   return entries
     .map((entry): ProjectItem => {
       let name = "";
+      let subtitle = "";
       let role = "";
       let startDate = "";
       let endDate = "";
@@ -472,11 +489,16 @@ export function parseProjects(lines: string[]): ProjectItem[] {
 
       const [first, second] = splitHeaderPair(working);
       name = first;
-      role = second;
+      if (ROLE_HINT_REGEX.test(stripDiacritics(second))) {
+        role = second;
+      } else {
+        subtitle = second;
+      }
 
       return {
         id: randomUUID(),
         name,
+        subtitle,
         role,
         startDate,
         endDate,
