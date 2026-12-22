@@ -2,10 +2,14 @@ const BULLET_PREFIX_REGEX = /^(?:[•●▪◦‣■□▸▹►·]\s*|[-–—*
 const LOWERCASE_START_REGEX = /^\p{Ll}/u;
 const MID_PHRASE_END_REGEX =
   /(?:[,;&]|(?:^|\s)(?:and|or|with|using|of|in|on|for|to|by|via|from|the|a|an|và|với|cho|để|của|trong))$/i;
+const ICON_GLYPH_REGEX = /[\uE000-\uF8FF]/g;
+const ZERO_WIDTH_REGEX = /[\u200B-\u200D\uFEFF]/g;
 
 export function normalizeLines(rawText: string): string[] {
   return rawText
     .replace(/\r\n?/g, "\n")
+    .replace(ZERO_WIDTH_REGEX, "")
+    .replace(ICON_GLYPH_REGEX, " ")
     .replace(/\u00a0/g, " ")
     .split("\n")
     .map((line) => line.replace(/[ \t]+/g, " ").trim())

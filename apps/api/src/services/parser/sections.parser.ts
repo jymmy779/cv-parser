@@ -36,13 +36,34 @@ const INSTITUTION_HINT_REGEX =
   /\b(?:university|college|institute|school|academy|polytechnic|dai hoc|truong|hoc vien|cao dang)\b/i;
 const DEGREE_HINT_REGEX =
   /\b(?:bachelor|master|phd|doctorate|associate|b\.?s\.?c?|b\.?eng|m\.?s\.?c?|m\.?eng|mba|engineer|ky su|cu nhan|thac si|tien si)\b/i;
+const COMPANY_HINT_REGEX =
+  /\b(?:cong ty|cty|tnhh|co phan|tap doan|doanh nghiep|jsc|ltd|llc|inc|corp|corporation|company|group|startup|agency|studio)\b/i;
 const ROLE_HINT_REGEX =
-  /\b(?:intern|developer|engineer|lead|manager|designer|analyst|architect|specialist|consultant|tutor|freelancer|ky su|thuc tap|lap trinh vien|quan ly)\b/i;
+  /\b(?:intern|fresher|junior|senior|developer|engineer|lead|manager|director|designer|analyst|architect|specialist|consultant|executive|staff|assistant|tester|qa|qc|sales|marketing|accountant|hr|tutor|freelancer|ky su|thuc tap|lap trinh vien|lap trinh|quan ly|nhan vien|chuyen vien|truong phong|pho phong|giam doc|cong tac vien|ctv|ke toan|tro ly|tu van)\b/i;
+
+const SKILL_SEPARATOR_REGEX = /[,;|•●▪◦‣·]/;
 
 interface RawEntry {
   headerLines: string[];
   bodyLines: string[];
   highlights: string[];
+}
+
+function shouldSwapRoleAndCompany(role: string, company: string): boolean {
+  if (!role || !company) return false;
+  const roleNorm = stripDiacritics(role);
+  const companyNorm = stripDiacritics(company);
+
+  const roleLooksLikeCompany = COMPANY_HINT_REGEX.test(roleNorm);
+  const companyLooksLikeCompany = COMPANY_HINT_REGEX.test(companyNorm);
+  const roleLooksLikeRole = ROLE_HINT_REGEX.test(roleNorm);
+  const companyLooksLikeRole = ROLE_HINT_REGEX.test(companyNorm);
+
+  if (roleLooksLikeCompany && !companyLooksLikeCompany) return true;
+  if (companyLooksLikeRole && !roleLooksLikeRole && !companyLooksLikeCompany) {
+    return true;
+  }
+  return false;
 }
 
 function hasDateInHeader(entry: RawEntry): boolean {
@@ -216,12 +237,7 @@ export function parseExperience(lines: string[]): ExperienceItem[] {
         extraHeaderLines.push(...cleanedLines.slice(2));
       }
 
-      if (
-        role &&
-        company &&
-        !ROLE_HINT_REGEX.test(stripDiacritics(role)) &&
-        ROLE_HINT_REGEX.test(stripDiacritics(company))
-      ) {
+      if (shouldSwapRoleAndCompany(role, company)) {
         [role, company] = [company, role];
       }
 
@@ -342,7 +358,7 @@ export function parseSkills(lines: string[]): SkillGroup[] {
       const category = line.slice(0, colonIndex).trim();
       const rest = line.slice(colonIndex + 1).trim();
       const items = rest
-        .split(/[,;|•]/)
+        .split(SKILL_SEPARATOR_REGEX)
         .map((s) => s.trim())
         .filter((s) => s.length > 0);
 
@@ -357,7 +373,7 @@ export function parseSkills(lines: string[]): SkillGroup[] {
     }
 
     const items = line
-      .split(/[,;|•]/)
+      .split(SKILL_SEPARATOR_REGEX)
       .map((s) => s.trim())
       .filter((s) => s.length > 0);
     uncategorized.push(...items);

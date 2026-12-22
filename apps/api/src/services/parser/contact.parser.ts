@@ -2,13 +2,25 @@ import { DEFAULT_CONTACT, type Contact } from "@cv/shared";
 import { stripDiacritics } from "./text-utils.js";
 
 const EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+const INLINE_EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 const PHONE_REGEX =
-  /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?){2,4}\d{2,4}/g;
+  /(?<![\d/])(?:\+?\d{1,3}[ \t.-]?)?(?:\(?\d{2,4}\)?[ \t.-]?){2,4}\d{2,4}(?!\d)/g;
 const LINKEDIN_REGEX =
   /(?:https?:\/\/)?(?:www\.)?linkedin\.com\/(?:in|pub)\/[a-zA-Z0-9_-]+\/?/i;
 const GITHUB_REGEX =
   /(?:https?:\/\/)?(?:www\.)?github\.com\/[a-zA-Z0-9_-]+\/?/i;
 const URL_REGEX = /(?:https?:\/\/|www\.)[^\s|,;)]+/gi;
+const SOCIAL_OR_BARE_URL_REGEX =
+  /(?:https?:\/\/)?(?:www\.)?(?:facebook|fb|instagram|behance|dribbble|medium|tiktok|youtube|x|twitter)\.com\/[^\s|,;)]+/gi;
+const INLINE_URL_REGEX =
+  /(?:https?:\/\/|www\.)\S+|(?:[a-z0-9-]+\.)+(?:com|vn|net|org|io|dev|me|co|info|edu)\b(?:\/\S*)?/gi;
+
+const DOB_REGEX =
+  /(?:(?:ngày\s+sinh|ngay\s+sinh|dob|date\s+of\s+birth)\s*:\s*)?\b\d{1,2}\s*[/.-]\s*\d{1,2}\s*[/.-]\s*\d{4}\b/gi;
+const GENDER_TOKEN_REGEX =
+  /^(?:(?:giới\s+tính|gioi\s+tinh|gender)\s*:\s*)?(?:nam|nữ|nu|male|female|khác|khac)$/i;
+const INLINE_GENDER_PREFIX_REGEX =
+  /^(?:(?:giới\s+tính|gioi\s+tinh|gender)\s*:\s*(?:nam|nữ|nu|male|female|khác|khac)\s+|(?:nam|nữ|nu|male|female)\s+(?=(?:quận|quan|huyện|huyen|phường|phuong|thị\s+xã|thi\s+xa|tp\.?(?=\s)|thành\s+phố|thanh\s+pho|q\.\s*\d|p\.\s*\d|đường|duong|số\s+\d|so\s+\d|district|ward|street)(?:\s|$|\.|\d)))/i;
 
 const LOCATION_HINT_REGEX =
   /\b(?:ho chi minh|hcmc|tp\.?\s*hcm|sai gon|saigon|ha noi|hanoi|da nang|danang|viet ?nam|district|quan\s+\d+|city|province|address|dia chi|location)\b/i;
@@ -18,7 +30,8 @@ function trimUrlTrailingPunctuation(url: string): string {
 }
 
 function extractPhone(text: string): string {
-  const matches = text.match(PHONE_REGEX) ?? [];
+  const cleanedText = text.replace(DOB_REGEX, " ");
+  const matches = cleanedText.match(PHONE_REGEX) ?? [];
   for (const raw of matches) {
     const candidate = raw.trim();
     const digits = candidate.replace(/\D/g, "");
@@ -46,6 +59,17 @@ function extractWebsite(
     }
     return cleaned;
   }
+
+  const textWithoutEmails = text.replace(INLINE_EMAIL_REGEX, " ");
+  const socialMatches = textWithoutEmails.match(SOCIAL_OR_BARE_URL_REGEX) ?? [];
+  for (const raw of socialMatches) {
+    const cleaned = trimUrlTrailingPunctuation(raw);
+    if (cleaned === linkedin || cleaned === github) {
+      continue;
+    }
+    return cleaned;
+  }
+
   return "";
 }
 
@@ -56,6 +80,21 @@ function isContactMetaToken(token: string): boolean {
   if (/^https?:\/\/|^www\./i.test(lower)) return true;
   if (extractPhone(token) !== "") return true;
   return false;
+}
+
+function cleanTokenText(raw: string): string {
+  const cleaned = raw
+    .replace(INLINE_EMAIL_REGEX, " ")
+    .replace(INLINE_URL_REGEX, " ")
+    .replace(DOB_REGEX, " ")
+    .replace(/[•●▪◦‣|·]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(INLINE_GENDER_PREFIX_REGEX, "")
+    .replace(/^[,;:\-–—]+|[,;:\-–—]+$/g, "")
+    .trim();
+
+  return GENDER_TOKEN_REGEX.test(cleaned) ? "" : cleaned;
 }
 
 function isLikelyLocation(token: string): boolean {
@@ -96,6 +135,7 @@ export function parseContact(
   let fullName = "";
   let jobTitle = "";
   let location = "";
+  let sawContactMetaLine = false;
 
   for (const line of headerLines) {
     const tokens = line
@@ -103,22 +143,38 @@ export function parseContact(
       .map((t) => t.trim())
       .filter((t) => t.length > 0);
 
+    let lineHasContactMeta = false;
+
     for (const token of tokens) {
-      if (isContactMetaToken(token)) continue;
-
-      if (!location && isLikelyLocation(token) && token.length <= 60) {
-        location = stripLabelPrefix(token);
+      if (isContactMetaToken(token)) {
+        lineHasContactMeta = true;
         continue;
       }
 
-      if (!fullName && token.length <= 50 && token.split(/\s+/).length <= 6) {
-        fullName = token;
+      const cleaned = cleanTokenText(token);
+      if (!cleaned) continue;
+
+      if (!location && isLikelyLocation(cleaned) && cleaned.length <= 60) {
+        location = stripLabelPrefix(cleaned);
         continue;
       }
 
-      if (!jobTitle && token.length <= 60) {
-        jobTitle = token;
+      if (
+        !fullName &&
+        cleaned.length <= 50 &&
+        cleaned.split(/\s+/).length <= 6
+      ) {
+        fullName = cleaned;
+        continue;
       }
+
+      if (!jobTitle && !sawContactMetaLine && cleaned.length <= 60) {
+        jobTitle = cleaned;
+      }
+    }
+
+    if (lineHasContactMeta) {
+      sawContactMetaLine = true;
     }
   }
 

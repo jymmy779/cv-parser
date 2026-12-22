@@ -139,7 +139,7 @@ describe("parseCvFromText", () => {
     KINH NGHIỆM LÀM VIỆC
     Thực tập sinh Backend | Công ty ABC
     01/2025 - Hiện tại
-    • Xây dựng API RESTful bằng Express.js.
+- Xây dựng API RESTful bằng Express.js.
 
     HỌC VẤN
     Đại học Công nghiệp, Kỹ thuật phần mềm
@@ -163,5 +163,42 @@ describe("parseCvFromText", () => {
       name: "JLPT N3",
       date: "12/2025",
     });
+  });
+
+  it("cleans icon glyphs, splits bullet-separated skills, swaps VN role/company, and skips awards heading", () => {
+    const sample = [
+      "Trần Minh An",
+      "Chuyên viên kinh doanh",
+      "18/12/1998 • Nam",
+      "0901234567",
+      "\uf007 Nam \uf3c5 Quận A, TP Hà Nội \uf0c1 facebook.com/demo.page",
+      "an@example.com",
+      "KINH NGHIỆM LÀM VIỆC",
+      "Công ty cổ phần nội thất ABC | Chuyên viên kinh doanh",
+      "2024 - Nay",
+      "• Tư vấn khách hàng doanh nghiệp.",
+      "KỸ NĂNG",
+      "Kỹ năng giao tiếp ● Kỹ năng làm việc nhóm",
+      "Kỹ năng giải quyết vấn đề ● Kỹ năng tin học",
+      "CHỨNG CHỈ",
+      "SCPS - 2023",
+      "DANH HIỆU VÀ GIẢI THƯỞNG",
+      "Nhân viên xuất sắc năm 2024",
+    ].join("\n");
+
+    const { cv, skippedHeadings } = parseCvFromText(sample);
+
+    expect(cv.contact.location).toBe("Quận A, TP Hà Nội");
+    expect(cv.contact.website).toBe("facebook.com/demo.page");
+    expect(cv.experience[0]?.company).toBe("Công ty cổ phần nội thất ABC");
+    expect(cv.experience[0]?.role).toBe("Chuyên viên kinh doanh");
+    expect(cv.skills[0]?.items).toEqual([
+      "Kỹ năng giao tiếp",
+      "Kỹ năng làm việc nhóm",
+      "Kỹ năng giải quyết vấn đề",
+      "Kỹ năng tin học",
+    ]);
+    expect(cv.certifications).toHaveLength(1);
+    expect(skippedHeadings).toContain("DANH HIỆU VÀ GIẢI THƯỞNG");
   });
 });
