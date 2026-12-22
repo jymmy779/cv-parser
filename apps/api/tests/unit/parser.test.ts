@@ -74,7 +74,8 @@ describe("parseCvFromText", () => {
     expect(cv.projects).toHaveLength(1);
     expect(cv.projects[0]).toMatchObject({
       name: "TaskFlow",
-      role: "Task Manager",
+      subtitle: "Task Manager",
+      role: "",
       startDate: "04/2026",
       endDate: "Present",
     });

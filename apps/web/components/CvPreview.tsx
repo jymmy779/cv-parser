@@ -99,6 +99,7 @@ export function CvPreview({ cv }: CvPreviewProps) {
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-semibold text-slate-900">
                     {item.name || "Tên dự án"}
+                    {item.subtitle ? ` – ${item.subtitle}` : ""}
                     {item.role ? ` (${item.role})` : ""}
                   </p>
                   <p className="text-xs text-slate-600">

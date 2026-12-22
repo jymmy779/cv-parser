@@ -34,7 +34,7 @@ const SECTION_SHAPES: Record<SectionKey, string> = {
     '[{ "institution": "", "degree": "", "field": "", "location": "", "startDate": "", "endDate": "", "gpa": "" }]',
   skills: '[{ "category": "", "items": [""] }]',
   projects:
-    '[{ "name": "", "role": "", "startDate": "", "endDate": "", "url": "", "highlights": [""] }]',
+    '[{ "name": "", "subtitle": "", "role": "", "startDate": "", "endDate": "", "url": "", "highlights": [""] }]',
   certifications: '[{ "name": "", "issuer": "", "date": "", "url": "" }]',
 };
 

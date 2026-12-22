@@ -25,16 +25,45 @@
     print-color-adjust: exact;
   }
 
+  body * {
+    background-color: #ffffff !important;
+  }
+
   .no-print {
     display: none !important;
+  }
+
+  main {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .print-only-root {
     display: block !important;
     width: 100% !important;
+    max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
+    background: #ffffff !important;
     border: none !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
+  }
+
+  .cv-section-heading {
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+
+  .cv-entry {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+
+  .print-only-root p,
+  .print-only-root li {
+    orphans: 3;
+    widows: 3;
   }
 }

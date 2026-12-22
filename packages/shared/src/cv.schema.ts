@@ -53,6 +53,7 @@ export const SkillGroupSchema = z.object({
 export const ProjectItemSchema = z.object({
   id: z.string(),
   name: z.string().default(""),
+  subtitle: z.string().default(""),
   role: z.string().default(""),
   startDate: z.string().default(""),
   endDate: z.string().default(""),
