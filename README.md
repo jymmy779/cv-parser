@@ -128,9 +128,3 @@ To deploy the frontend on Vercel, import the same repository as a new project an
 
 After Vercel creates the production domain, update Render's `ALLOWED_ORIGIN` to that exact frontend origin (for example, `https://your-project.vercel.app`) and redeploy the API. Verify the API at `https://<render-service>.onrender.com/api/v1/health`.
 
-## Next steps
-
-- If an on-screen paginated preview is revisited, compare its page breaks with the browser print output.
-- Add deployment automation and publish a hosted URL.
-- Finish the video walkthrough for the application submission.
-- Improve extraction for multi-column CVs and linked text whose actual URL is hidden in PDF annotations.
