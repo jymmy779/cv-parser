@@ -20,6 +20,7 @@ const STEPS: { id: Step; label: string }[] = [
 
 export default function HomePage() {
   const [step, setStep] = useState<Step>("upload");
+  const [templateLanguage, setTemplateLanguage] = useState<"en" | "vi">("en");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState("cv.pdf");
   const [fileSize, setFileSize] = useState(0);
@@ -170,8 +171,8 @@ export default function HomePage() {
         )}
 
         {step === "edit" && parsed && (
-          <div className="no-print grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-            <div className="space-y-4">
+          <div className="no-print grid grid-cols-1 items-start gap-5 lg:h-[calc(100dvh-10rem)] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:overflow-hidden">
+            <div className="min-w-0 space-y-4 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-2">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-700">
               <span>
                 Nguồn parse:{" "}
@@ -203,11 +204,22 @@ export default function HomePage() {
             />
             </div>
 
-            <aside className="space-y-3 xl:sticky xl:top-4 xl:self-start">
+            <aside className="min-w-0 space-y-3 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-2">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-sm font-semibold text-slate-800">
                   Xem trước CV
                 </h2>
+                <label className="flex items-center gap-2 text-sm text-slate-700">
+                  Ngôn ngữ
+                  <select
+                    value={templateLanguage}
+                    onChange={(event) => setTemplateLanguage(event.target.value as "en" | "vi")}
+                    className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3"
+                  >
+                    <option value="en">English</option>
+                    <option value="vi">Tiếng Việt</option>
+                  </select>
+                </label>
                 <button
                   type="button"
                   onClick={() => setStep("export")}
@@ -216,7 +228,7 @@ export default function HomePage() {
                   Xuất PDF →
                 </button>
               </div>
-              <CvPreview cv={parsed.cv} />
+              <CvPreview cv={parsed.cv} language={templateLanguage} />
             </aside>
           </div>
         )}
@@ -240,7 +252,7 @@ export default function HomePage() {
               </button>
             </div>
 
-            <CvPreview cv={parsed.cv} />
+            <CvPreview cv={parsed.cv} language={templateLanguage} />
           </div>
         )}
       </main>

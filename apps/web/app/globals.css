@@ -11,10 +11,61 @@
   }
 }
 
+.cv-paged-source {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 794px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cv-paged-preview {
+  width: 100%;
+  overflow-x: clip;
+}
+
+.cv-paged-rendered {
+  width: 100%;
+  transform-origin: top center;
+}
+
+.cv-paged-rendered:empty {
+  min-height: 400px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+}
+
+.cv-paged-rendered .pagedjs_pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.cv-paged-rendered .pagedjs_page {
+  flex: none;
+  margin: 0 !important;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.1);
+}
+
+.cv-paged-rendered .cv-print-document {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
 @media print {
   @page {
     size: A4 portrait;
-    margin: 12mm;
+    margin: 0;
   }
 
   html,
@@ -51,18 +102,38 @@
     box-shadow: none !important;
   }
 
-  .cv-section-heading {
-    break-after: avoid-page;
-    page-break-after: avoid;
+  .cv-paged-source {
+    display: none !important;
   }
 
-  .cv-entry {
-    break-inside: avoid-page;
-    page-break-inside: avoid;
+  .cv-paged-preview,
+  .cv-paged-rendered {
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    zoom: 1 !important;
   }
 
-  .print-only-root p,
-  .print-only-root li {
+  .cv-paged-rendered .pagedjs_pages {
+    display: block !important;
+  }
+
+  .cv-paged-rendered .pagedjs_page {
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .cv-paged-rendered .pagedjs_page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .cv-paged-rendered p,
+  .cv-paged-rendered li {
     orphans: 3;
     widows: 3;
   }

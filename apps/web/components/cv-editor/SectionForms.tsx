@@ -14,7 +14,7 @@ export function SectionForms(props: SectionPanelProps) {
   return (
     <section
       id={`editor-${activeSection}`}
-      className="border-t border-slate-200 p-5 sm:p-6"
+      className="border-t border-slate-200 p-4 sm:p-6"
     >
       {activeSection === "summary" && <SummarySection {...props} />}
       {activeSection === "experience" && <ExperienceSection {...props} />}
@@ -30,7 +30,7 @@ export function SectionForms(props: SectionPanelProps) {
             onSaveChanges();
             onChangeSection(null);
           }}
-          className="inline-flex min-h-[36px] items-center rounded-lg bg-teal-700 px-4 text-xs font-semibold text-white hover:bg-teal-800"
+          className="inline-flex min-h-[44px] items-center rounded-lg bg-teal-700 px-4 text-xs font-semibold text-white hover:bg-teal-800"
         >
           Xong
         </button>

@@ -62,9 +62,8 @@ export function CvEditor({
           return (
             <div
               key={key}
-              className={`overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm ${
-                isActive ? "ring-1 ring-teal-200" : ""
-              }`}
+              className={`overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm ${isActive ? "ring-1 ring-teal-200" : ""
+                }`}
             >
               <button
                 type="button"
@@ -73,13 +72,12 @@ export function CvEditor({
                   setEditingEntryId(null);
                   onChangeSection(isActive ? null : key);
                 }}
-                className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
-                  isActive
+                className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${isActive
                     ? "bg-teal-50 text-teal-900 ring-1 ring-teal-200"
                     : "text-slate-700 hover:bg-slate-100"
-                }`}
+                  }`}
               >
-                <span>{label}</span>
+                <span className="min-w-0 truncate">{label}</span>
                 <ConfidenceBadge score={score} />
               </button>
               {isActive && (

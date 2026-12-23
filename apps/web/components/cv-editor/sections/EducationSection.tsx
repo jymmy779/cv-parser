@@ -12,7 +12,7 @@ export function EducationSection(props: SectionPanelProps) {
     <>
       {activeSection === "education" && editingEntryId === null && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-base font-semibold text-slate-900">Học vấn</h3>
             <button
               type="button"
@@ -36,7 +36,7 @@ export function EducationSection(props: SectionPanelProps) {
                 });
                 setEditingEntryId(id);
               }}
-              className="inline-flex min-h-10 items-center rounded-lg bg-teal-700 px-3 text-sm font-semibold text-white hover:bg-teal-800"
+              className="inline-flex min-h-[44px] items-center rounded-lg bg-teal-700 px-3 text-sm font-semibold text-white hover:bg-teal-800"
             >
               + Thêm học vấn
             </button>
@@ -70,7 +70,7 @@ export function EducationSection(props: SectionPanelProps) {
             <button
               type="button"
               onClick={() => setEditingEntryId(null)}
-              className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               ← Danh sách học vấn
             </button>
