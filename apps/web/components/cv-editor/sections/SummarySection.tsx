@@ -24,7 +24,7 @@ export function SummarySection(props: SectionPanelProps) {
           <button
             type="button"
             onClick={() => setEditingEntryId(null)}
-            className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             ← Quay lại giới thiệu
           </button>

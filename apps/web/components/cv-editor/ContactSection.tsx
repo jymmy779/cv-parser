@@ -86,7 +86,7 @@ export function ContactSection({ cv, meta, onChangeCv, onSaveChanges }: ContactS
     <section
       id="editor-contact"
       aria-label="Thông tin liên hệ"
-      className={`relative rounded-2xl border bg-white p-6 shadow-sm ${
+      className={`relative rounded-2xl border bg-white p-4 shadow-sm sm:p-6 ${
         isEditingContact
           ? "border-teal-200 ring-1 ring-teal-200"
           : "border-slate-200/80"
@@ -98,7 +98,7 @@ export function ContactSection({ cv, meta, onChangeCv, onSaveChanges }: ContactS
             type="button"
             onClick={() => setIsEditingContact(true)}
             aria-label="Chỉnh sửa thông tin liên hệ"
-            className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-teal-700 text-white shadow-sm transition-all hover:scale-105 hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-teal-700 text-white shadow-sm transition-all hover:scale-105 hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 sm:right-5 sm:top-5"
           >
             <svg
               viewBox="0 0 24 24"
@@ -115,9 +115,9 @@ export function ContactSection({ cv, meta, onChangeCv, onSaveChanges }: ContactS
             </svg>
           </button>
 
-          <div className="flex items-end justify-between gap-4">
+          <div className="flex items-end justify-between gap-3 sm:gap-4">
             <div className="min-w-0 flex-1 pr-2">
-              <h2 className="truncate text-xl font-bold tracking-tight text-slate-900">
+              <h2 className="truncate text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
                 {cv.contact.fullName || "Họ và tên"}
               </h2>
               <p className="mt-0.5 truncate text-sm font-medium text-slate-500">
@@ -127,7 +127,7 @@ export function ContactSection({ cv, meta, onChangeCv, onSaveChanges }: ContactS
               <div className="mt-4 space-y-2 text-sm text-slate-700">
                 {contactItems.length > 0 ? (
                   contactItems.map((item) => (
-                    <div key={item!.key} className="flex items-center gap-2.5">
+                    <div key={item!.key} className="flex min-w-0 items-center gap-2.5">
                       {item!.icon}
                       <span className="truncate">{item!.value}</span>
                     </div>
@@ -142,12 +142,12 @@ export function ContactSection({ cv, meta, onChangeCv, onSaveChanges }: ContactS
 
             <div
               aria-hidden="true"
-              className="mt-6 flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-slate-100 text-white"
+              className="mt-8 flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-slate-100 text-white sm:mt-6 sm:h-24 sm:w-24"
             >
               <svg
                 viewBox="0 0 24 24"
                 fill="currentColor"
-                className="h-10 w-10"
+                className="h-8 w-8 sm:h-10 sm:w-10"
               >
                 <path d="M9 3a1 1 0 0 0-.894.553L7.382 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.382l-.724-1.447A1 1 0 0 0 15 3H9zm3 14a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-2a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
               </svg>
@@ -169,7 +169,7 @@ export function ContactSection({ cv, meta, onChangeCv, onSaveChanges }: ContactS
                 onSaveChanges();
                 setIsEditingContact(false);
               }}
-              className="inline-flex min-h-[36px] items-center rounded-lg bg-teal-700 px-3 text-xs font-semibold text-white hover:bg-teal-800"
+              className="inline-flex min-h-[44px] items-center rounded-lg bg-teal-700 px-4 text-xs font-semibold text-white hover:bg-teal-800"
             >
               Xong
             </button>

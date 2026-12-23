@@ -11,20 +11,20 @@ export function ConfidenceBadge({ score }: { score: number }) {
   const pct = Math.round(score * 100);
   if (score >= 0.75) {
     return (
-      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
+      <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
         {pct}%
       </span>
     );
   }
   if (score >= 0.4) {
     return (
-      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
+      <span className="shrink-0 whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
         Cần kiểm tra ({pct}%)
       </span>
     );
   }
   return (
-    <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700">
+    <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700">
       Trống / thấp
     </span>
   );

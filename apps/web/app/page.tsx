@@ -171,8 +171,8 @@ export default function HomePage() {
         )}
 
         {step === "edit" && parsed && (
-          <div className="no-print grid grid-cols-1 items-start gap-5 xl:h-[calc(100dvh-10rem)] xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] xl:overflow-hidden">
-            <div className="space-y-4 xl:h-full xl:min-h-0 xl:overflow-y-auto xl:pr-2">
+          <div className="no-print grid grid-cols-1 items-start gap-5 lg:h-[calc(100dvh-10rem)] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:overflow-hidden">
+            <div className="min-w-0 space-y-4 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-2">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-700">
               <span>
                 Nguồn parse:{" "}
@@ -204,7 +204,7 @@ export default function HomePage() {
             />
             </div>
 
-            <aside className="space-y-3 xl:h-full xl:min-h-0 xl:overflow-y-auto xl:pr-2">
+            <aside className="min-w-0 space-y-3 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-2">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-sm font-semibold text-slate-800">
                   Xem trước CV
@@ -214,7 +214,7 @@ export default function HomePage() {
                   <select
                     value={templateLanguage}
                     onChange={(event) => setTemplateLanguage(event.target.value as "en" | "vi")}
-                    className="min-h-[40px] rounded-lg border border-slate-300 bg-white px-3"
+                    className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3"
                   >
                     <option value="en">English</option>
                     <option value="vi">Tiếng Việt</option>

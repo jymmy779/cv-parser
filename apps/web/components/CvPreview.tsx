@@ -32,7 +32,7 @@ function CvDocument({ cv, language }: CvPreviewProps) {
     : { fullName: "Họ và tên", summary: "Giới thiệu", experience: "Kinh nghiệm làm việc", role: "Vị trí", project: "Tên dự án", projects: "Dự án", institution: "Trường / Cơ sở đào tạo", education: "Học vấn", skill: "Kỹ năng", skills: "Kỹ năng", certifications: "Chứng chỉ" };
 
   return (
-    <article className="cv-print-document print-only-root mx-auto w-full max-w-[794px] rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm sm:p-10">
+    <article className="cv-print-document print-only-root mx-auto w-full max-w-[794px] rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm [overflow-wrap:anywhere] sm:p-10">
       <header className="border-b border-slate-300 pb-3">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           {contact.fullName || labels.fullName}
@@ -238,8 +238,16 @@ export function CvPreview({ cv, language }: CvPreviewProps) {
 
         try {
           // @ts-expect-error pagedjs does not ship TypeScript declarations.
-          const { Previewer }: any = await import("pagedjs");
-          const previewer = new Previewer();
+          const pagedModule = (await import("pagedjs")) as {
+            Previewer: new () => {
+              preview: (
+                content: string,
+                stylesheets: unknown[],
+                renderTo: HTMLElement,
+              ) => Promise<unknown>;
+            };
+          };
+          const previewer = new pagedModule.Previewer();
           await previewer.preview(
             source.outerHTML,
             [{ [window.location.href]: PAGED_STYLES }],
