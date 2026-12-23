@@ -87,32 +87,6 @@ export function ExperienceSection(props: SectionPanelProps) {
             >
               ← Danh sách kinh nghiệm
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                const id = createId();
-                onChangeCv({
-                  ...cv,
-                  experience: [
-                    ...cv.experience,
-                    {
-                      id,
-                      company: "",
-                      role: "",
-                      location: "",
-                      startDate: "",
-                      endDate: "",
-                      isCurrent: false,
-                      highlights: [""],
-                    },
-                  ],
-                });
-                setEditingEntryId(id);
-              }}
-              className="inline-flex min-h-[44px] items-center rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800"
-            >
-              + Thêm kinh nghiệm
-            </button>
           </div>
 
           {cv.experience.length === 0 && (

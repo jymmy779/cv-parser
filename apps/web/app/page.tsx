@@ -170,8 +170,8 @@ export default function HomePage() {
         )}
 
         {step === "edit" && parsed && (
-          <div className="no-print grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-            <div className="space-y-4">
+          <div className="no-print grid grid-cols-1 items-start gap-5 xl:h-[calc(100dvh-10rem)] xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] xl:overflow-hidden">
+            <div className="space-y-4 xl:h-full xl:min-h-0 xl:overflow-y-auto xl:pr-2">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-700">
               <span>
                 Nguồn parse:{" "}
@@ -203,7 +203,7 @@ export default function HomePage() {
             />
             </div>
 
-            <aside className="space-y-3 xl:sticky xl:top-4 xl:self-start">
+            <aside className="space-y-3 xl:h-full xl:min-h-0 xl:overflow-y-auto xl:pr-2">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-sm font-semibold text-slate-800">
                   Xem trước CV
