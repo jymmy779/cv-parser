@@ -20,6 +20,7 @@ const STEPS: { id: Step; label: string }[] = [
 
 export default function HomePage() {
   const [step, setStep] = useState<Step>("upload");
+  const [templateLanguage, setTemplateLanguage] = useState<"en" | "vi">("en");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState("cv.pdf");
   const [fileSize, setFileSize] = useState(0);
@@ -208,6 +209,17 @@ export default function HomePage() {
                 <h2 className="text-sm font-semibold text-slate-800">
                   Xem trước CV
                 </h2>
+                <label className="flex items-center gap-2 text-sm text-slate-700">
+                  Ngôn ngữ
+                  <select
+                    value={templateLanguage}
+                    onChange={(event) => setTemplateLanguage(event.target.value as "en" | "vi")}
+                    className="min-h-[40px] rounded-lg border border-slate-300 bg-white px-3"
+                  >
+                    <option value="en">English</option>
+                    <option value="vi">Tiếng Việt</option>
+                  </select>
+                </label>
                 <button
                   type="button"
                   onClick={() => setStep("export")}
@@ -216,7 +228,7 @@ export default function HomePage() {
                   Xuất PDF →
                 </button>
               </div>
-              <CvPreview cv={parsed.cv} />
+              <CvPreview cv={parsed.cv} language={templateLanguage} />
             </aside>
           </div>
         )}
@@ -240,7 +252,7 @@ export default function HomePage() {
               </button>
             </div>
 
-            <CvPreview cv={parsed.cv} />
+            <CvPreview cv={parsed.cv} language={templateLanguage} />
           </div>
         )}
       </main>

@@ -5,9 +5,10 @@ import type { CvData } from "@cv/shared";
 
 interface CvPreviewProps {
   cv: CvData;
+  language: "en" | "vi";
 }
 
-function CvDocument({ cv }: CvPreviewProps) {
+function CvDocument({ cv, language }: CvPreviewProps) {
   const {
     contact,
     summary,
@@ -26,11 +27,15 @@ function CvDocument({ cv }: CvPreviewProps) {
     .filter(Boolean)
     .join("  •  ");
 
+  const labels = language === "en"
+    ? { fullName: "Full name", summary: "Summary", experience: "Experience", role: "Role", project: "Project name", projects: "Projects", institution: "School / Institution", education: "Education", skill: "Skills", skills: "Skills", certifications: "Certifications" }
+    : { fullName: "Họ và tên", summary: "Giới thiệu", experience: "Kinh nghiệm làm việc", role: "Vị trí", project: "Tên dự án", projects: "Dự án", institution: "Trường / Cơ sở đào tạo", education: "Học vấn", skill: "Kỹ năng", skills: "Kỹ năng", certifications: "Chứng chỉ" };
+
   return (
     <article className="cv-print-document print-only-root mx-auto w-full max-w-[794px] rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm sm:p-10">
       <header className="border-b border-slate-300 pb-3">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          {contact.fullName || "Họ và tên"}
+          {contact.fullName || labels.fullName}
         </h1>
         {contact.jobTitle && (
           <p className="mt-1 text-base font-medium text-teal-800">
@@ -48,7 +53,7 @@ function CvDocument({ cv }: CvPreviewProps) {
       {summary.trim() && (
         <section className="mt-3">
           <h2 className="border-b border-slate-200 pb-1 text-xs font-bold uppercase tracking-wider text-slate-800">
-            Giới thiệu
+            {labels.summary}
           </h2>
           <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">
             {summary}
@@ -59,14 +64,14 @@ function CvDocument({ cv }: CvPreviewProps) {
       {experience.length > 0 && (
         <section className="mt-3">
           <h2 className="border-b border-slate-200 pb-1 text-xs font-bold uppercase tracking-wider text-slate-800">
-            Kinh nghiệm làm việc
+            {labels.experience}
           </h2>
           <div className="mt-2 space-y-2">
             {experience.map((item) => (
               <div key={item.id}>
                 <div className="cv-entry-heading flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-semibold text-slate-900">
-                    {item.role || "Vị trí"}
+                    {item.role || labels.role}
                     {item.company ? ` — ${item.company}` : ""}
                   </p>
                   <p className="text-xs text-slate-600">
@@ -92,14 +97,14 @@ function CvDocument({ cv }: CvPreviewProps) {
       {projects.length > 0 && (
         <section className="mt-3">
           <h2 className="border-b border-slate-200 pb-1 text-xs font-bold uppercase tracking-wider text-slate-800">
-            Dự án
+            {labels.projects}
           </h2>
           <div className="mt-2 space-y-2">
             {projects.map((item) => (
               <div key={item.id}>
                 <div className="cv-entry-heading flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-semibold text-slate-900">
-                    {item.name || "Tên dự án"}
+                    {item.name || labels.project}
                     {item.subtitle ? ` – ${item.subtitle}` : ""}
                     {item.role ? ` (${item.role})` : ""}
                   </p>
@@ -126,14 +131,14 @@ function CvDocument({ cv }: CvPreviewProps) {
       {education.length > 0 && (
         <section className="mt-3">
           <h2 className="border-b border-slate-200 pb-1 text-xs font-bold uppercase tracking-wider text-slate-800">
-            Học vấn
+            {labels.education}
           </h2>
           <div className="mt-2 space-y-2">
             {education.map((item) => (
               <div key={item.id}>
                 <div className="cv-entry-heading flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-semibold text-slate-900">
-                    {item.institution || "Trường / Cơ sở đào tạo"}
+                    {item.institution || labels.institution}
                   </p>
                   <p className="text-xs text-slate-600">
                     {[item.startDate, item.endDate].filter(Boolean).join(" – ")}
@@ -153,7 +158,7 @@ function CvDocument({ cv }: CvPreviewProps) {
       {skills.length > 0 && (
         <section className="mt-3">
           <h2 className="border-b border-slate-200 pb-1 text-xs font-bold uppercase tracking-wider text-slate-800">
-            Kỹ năng
+            {labels.skills}
           </h2>
           <div className="mt-1.5 space-y-1 text-sm text-slate-700">
             {skills.map((group) => (
@@ -171,7 +176,7 @@ function CvDocument({ cv }: CvPreviewProps) {
       {certifications.length > 0 && (
         <section className="mt-3">
           <h2 className="border-b border-slate-200 pb-1 text-xs font-bold uppercase tracking-wider text-slate-800">
-            Chứng chỉ
+            {labels.certifications}
           </h2>
           <ul className="mt-1.5 space-y-0.5 text-sm text-slate-700">
             {certifications.map((cert) => (
@@ -206,7 +211,7 @@ const PAGED_STYLES = `
 
 let paginationQueue = Promise.resolve();
 
-export function CvPreview({ cv }: CvPreviewProps) {
+export function CvPreview({ cv, language }: CvPreviewProps) {
   const previewCv = cv;
   const sourceRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -261,7 +266,7 @@ export function CvPreview({ cv }: CvPreviewProps) {
       window.clearTimeout(timer);
       // An in-progress Paged.js run owns its staging DOM until the promise settles.
     };
-  }, [previewCv]);
+  }, [previewCv, language]);
 
   useEffect(() => {
     const target = previewRef.current;
@@ -278,7 +283,7 @@ export function CvPreview({ cv }: CvPreviewProps) {
   return (
     <div className="cv-paged-preview">
       <div ref={sourceRef} className="cv-paged-source" aria-hidden="true">
-        <CvDocument cv={previewCv} />
+        <CvDocument cv={previewCv} language={language} />
       </div>
       <div
         ref={previewRef}
