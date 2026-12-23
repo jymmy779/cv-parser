@@ -111,7 +111,22 @@ The API has parser and PDF fixture unit tests, LLM fallback unit tests with mock
 
 ## Deployment
 
-Deployment is not configured in this repository yet. Add the public app URL and CI badge here after hosting and automatic deployment are set up.
+To deploy the API manually on Render, create a **Web Service** from this repository with the repository root as the root directory and use:
+
+- Build command: `npm ci && npm run build:shared && npm run build -w @cv/api`
+- Start command: `npm run start -w @cv/api`
+- Health check path: `/api/v1/health`
+- Environment variable `ALLOWED_ORIGIN`: the deployed Vercel frontend URL
+
+Optional LLM variables can be left unset; add `LLM_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL` only when enabling the LLM fallback.
+
+To deploy the frontend on Vercel, import the same repository as a new project and set:
+
+- Root Directory: `apps/web`
+- Build Command: `cd ../.. && npm run build:shared && npm run build -w @cv/web`
+- Environment variable `NEXT_PUBLIC_API_URL`: the public Render API base URL, without `/api/v1`
+
+After Vercel creates the production domain, update Render's `ALLOWED_ORIGIN` to that exact frontend origin (for example, `https://your-project.vercel.app`) and redeploy the API. Verify the API at `https://<render-service>.onrender.com/api/v1/health`.
 
 ## Next steps
 
